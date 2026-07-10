@@ -66,28 +66,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <div style={styles.demo}>
-          <p style={{ color: '#7d5560', fontSize: '0.8rem', marginBottom: '0.5rem' }}>Comptes de demo :</p>
-          <div style={styles.demoGrid}>
-            <div style={styles.demoItem}>
-              <strong>Admin</strong>
-              <span>admin@soundmarket.com</span>
-              <span>admin1234</span>
-            </div>
-            <div style={styles.demoItem}>
-              <strong>Vendeur</strong>
-              <span>beatmaker@soundmarket.com</span>
-              <span>seller1234</span>
-            </div>
-            <div style={styles.demoItem}>
-              <strong>Acheteur</strong>
-              <span>jean@example.com</span>
-              <span>buyer1234</span>
-            </div>
-          </div>
-        </div>
-
-        <p style={styles.link}>
+<p style={styles.link}>
           Pas encore de compte ?{' '}
           <Link to="/inscription" style={{ color: '#ddba3c' }}>S'inscrire</Link>
         </p>
@@ -130,27 +109,6 @@ const styles = {
   sub: {
     color: '#c9a4ac',
     fontSize: '0.9rem',
-  },
-  demo: {
-    margin: '1.5rem 0',
-    padding: '1rem',
-    background: 'rgba(124,58,237,0.05)',
-    border: '1px solid rgba(124,58,237,0.15)',
-    borderRadius: '10px',
-  },
-  demoGrid: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: '0.5rem',
-  },
-  demoItem: {
-    display: 'flex',
-    gap: '0.5rem',
-    alignItems: 'center',
-    fontSize: '0.75rem',
-    color: '#c9a4ac',
-    flexWrap: 'wrap',
-    '& strong': { color: '#ddba3c', minWidth: '60px' },
   },
   link: {
     textAlign: 'center',
