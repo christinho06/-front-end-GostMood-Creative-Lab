@@ -1,6 +1,8 @@
 ﻿import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useCurrency } from '../context/CurrencyContext'
 import AudioPlayer from './AudioPlayer'
 import { PlayIcon, StopIcon, DownloadIcon, StarFilledIcon, StarIcon } from '@radix-ui/react-icons'
 import { Tooltip } from './Tooltip'
@@ -23,6 +25,8 @@ const categoryLabel = {
 
 export default function ProductCard({ product }) {
   const { addToCart } = useCart()
+  const { t } = useLanguage()
+  const { formatPrice } = useCurrency()
   const cat = categoryLabel[product.category] || categoryLabel.instrument
   const [showPlayer, setShowPlayer] = useState(false)
   const hasAudio = Boolean(product.audioPreview)
@@ -50,8 +54,8 @@ export default function ProductCard({ product }) {
           <div className="play-overlay">
             <Tooltip
               content={hasAudio
-                ? (showPlayer ? 'Fermer le lecteur' : "Écouter l'extrait")
-                : 'Aucun extrait disponible'}
+                ? (showPlayer ? t('card_close_player') : t('card_listen'))
+                : t('card_no_preview')}
               side="top"
             >
               <button
@@ -64,8 +68,8 @@ export default function ProductCard({ product }) {
               </button>
             </Tooltip>
             {hasAudio
-              ? <span className="play-label">{showPlayer ? 'Fermer le lecteur' : "Écouter l'extrait"}</span>
-              : <span className="no-audio-label">Aucun extrait</span>
+              ? <span className="play-label">{showPlayer ? t('card_close_player') : t('card_listen')}</span>
+              : <span className="no-audio-label">{t('card_no_preview')}</span>
             }
           </div>
         )}
@@ -118,7 +122,7 @@ export default function ProductCard({ product }) {
 
         <div style={styles.footer}>
           <div>
-            <span style={styles.price}>{product.price.toFixed(2)} €</span>
+            <span style={styles.price}>{formatPrice(product.price)}</span>
             {isInstrumental && product.license && (
               <span style={styles.licenseTag}>{product.license}</span>
             )}
@@ -128,7 +132,7 @@ export default function ProductCard({ product }) {
             onClick={() => addToCart(product)}
             disabled={!product.isDigital && product.stock === 0}
           >
-            {product.stock === 0 && !product.isDigital ? 'Rupture' : '+ Panier'}
+            {product.stock === 0 && !product.isDigital ? t('card_out_of_stock') : t('card_add_cart')}
           </button>
         </div>
       </div>

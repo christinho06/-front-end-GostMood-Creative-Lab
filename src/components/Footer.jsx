@@ -1,6 +1,8 @@
 ﻿import { Link } from 'react-router-dom'
+import { useLanguage } from '../context/LanguageContext'
 
 export default function Footer() {
+  const { t } = useLanguage()
   return (
     <footer style={styles.footer}>
       <div className="container">
@@ -10,35 +12,35 @@ export default function Footer() {
               <span style={styles.logoIcon}>♪</span>
               <span style={styles.logoText}>GostMood<span style={styles.logoAccent}> Creative Lab</span></span>
             </div>
-            <p style={styles.desc}>La marketplace musicale de reference. Achetez et vendez des instrumentaux, du materiel et des instruments de musique.</p>
+            <p style={styles.desc}>{t('footer_desc')}</p>
           </div>
           <div>
-            <h4 style={styles.colTitle}>Catalogue</h4>
+            <h4 style={styles.colTitle}>{t('footer_catalog')}</h4>
             <nav style={styles.nav}>
-              <Link to="/instrumentaux" style={styles.navLink}>Instrumentaux</Link>
-              <Link to="/materiel" style={styles.navLink}>Materiel audio</Link>
-              <Link to="/instruments" style={styles.navLink}>Instruments</Link>
+              <Link to="/instrumentaux" style={styles.navLink}>{t('footer_instrumentals')}</Link>
+              <Link to="/materiel" style={styles.navLink}>{t('footer_equipment')}</Link>
+              <Link to="/instruments" style={styles.navLink}>{t('footer_instruments')}</Link>
             </nav>
           </div>
           <div>
-            <h4 style={styles.colTitle}>Vendeurs</h4>
+            <h4 style={styles.colTitle}>{t('footer_sellers')}</h4>
             <nav style={styles.nav}>
-              <Link to="/inscription?role=seller" style={styles.navLink}>Devenir vendeur</Link>
-              <Link to="/vendeur" style={styles.navLink}>Dashboard vendeur</Link>
+              <Link to="/inscription?role=seller" style={styles.navLink}>{t('footer_become_seller')}</Link>
+              <Link to="/vendeur" style={styles.navLink}>{t('footer_seller_dash')}</Link>
             </nav>
           </div>
           <div>
-            <h4 style={styles.colTitle}>Mon compte</h4>
+            <h4 style={styles.colTitle}>{t('footer_account')}</h4>
             <nav style={styles.nav}>
-              <Link to="/connexion" style={styles.navLink}>Connexion</Link>
-              <Link to="/inscription" style={styles.navLink}>Inscription</Link>
-              <Link to="/commandes" style={styles.navLink}>Mes commandes</Link>
+              <Link to="/connexion" style={styles.navLink}>{t('footer_login')}</Link>
+              <Link to="/inscription" style={styles.navLink}>{t('footer_register')}</Link>
+              <Link to="/commandes" style={styles.navLink}>{t('footer_orders')}</Link>
             </nav>
           </div>
         </div>
         <div style={styles.bottom}>
-          <p style={styles.copy}>© 2024 GostMood Creative Lab. Tous droits reserves.</p>
-          <p style={styles.copy}>Fait avec ♪ pour la musique</p>
+          <p style={styles.copy}>© 2025 GostMood Creative Lab. {t('footer_rights')}</p>
+          <p style={styles.copy}>{t('footer_made_with')}</p>
         </div>
       </div>
     </footer>

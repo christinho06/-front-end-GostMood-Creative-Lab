@@ -2,6 +2,8 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useCart } from '../context/CartContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useCurrency } from '../context/CurrencyContext'
 import api from '../api/axios'
 import {
   HamburgerMenuIcon, Cross2Icon, ChevronDownIcon,
@@ -13,6 +15,8 @@ import { Tooltip } from './Tooltip'
 export default function Navbar() {
   const { user, logout } = useAuth()
   const { cartCount } = useCart()
+  const { lang, changeLang, t } = useLanguage()
+  const { currency, changeCurrency } = useCurrency()
   const navigate = useNavigate()
   const location = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -45,19 +49,37 @@ export default function Navbar() {
 
         <div className={`nav-links${menuOpen ? ' open' : ''}`} style={styles.links}>
           <Link to="/instrumentaux" style={{ ...styles.link, ...(isActive('/instrumentaux') ? styles.linkActive : {}) }} onClick={() => setMenuOpen(false)}>
-            Instrumentaux
+            {t('nav_instrumentals')}
           </Link>
           <Link to="/materiel" style={{ ...styles.link, ...(isActive('/materiel') ? styles.linkActive : {}) }} onClick={() => setMenuOpen(false)}>
-            Materiel
+            {t('nav_equipment')}
           </Link>
           <Link to="/instruments" style={{ ...styles.link, ...(isActive('/instruments') ? styles.linkActive : {}) }} onClick={() => setMenuOpen(false)}>
-            Instruments
+            {t('nav_instruments')}
           </Link>
         </div>
 
         <div style={styles.actions}>
+          {/* Language toggle */}
+          <div style={styles.toggleGroup}>
+            {['fr', 'en'].map(l => (
+              <button key={l} style={{ ...styles.toggleBtn, ...(lang === l ? styles.toggleActive : {}) }} onClick={() => changeLang(l)}>
+                {l.toUpperCase()}
+              </button>
+            ))}
+          </div>
+
+          {/* Currency selector */}
+          <div style={styles.toggleGroup}>
+            {[{ code: 'EUR', label: '€' }, { code: 'USD', label: '$' }, { code: 'XOF', label: 'CFA' }].map(c => (
+              <button key={c.code} style={{ ...styles.toggleBtn, ...(currency === c.code ? styles.toggleActive : {}) }} onClick={() => changeCurrency(c.code)}>
+                {c.label}
+              </button>
+            ))}
+          </div>
+
           {user && (
-            <Tooltip content={unreadMsg > 0 ? `Messages (${unreadMsg} non lus)` : 'Messages'} side="bottom">
+            <Tooltip content={unreadMsg > 0 ? `${t('nav_messages')} (${unreadMsg})` : t('nav_messages')} side="bottom">
               <Link to="/messages" style={styles.iconBtn}>
                 <ChatBubbleIcon width={18} height={18} />
                 {unreadMsg > 0 && <span style={styles.cartBadge}>{unreadMsg}</span>}
@@ -65,7 +87,7 @@ export default function Navbar() {
             </Tooltip>
           )}
 
-          <Tooltip content={cartCount > 0 ? `Mon panier (${cartCount})` : 'Mon panier'} side="bottom">
+          <Tooltip content={cartCount > 0 ? `${t('nav_cart')} (${cartCount})` : t('nav_cart')} side="bottom">
             <Link to="/panier" style={styles.iconBtn}>
               🛒
               {cartCount > 0 && <span style={styles.cartBadge}>{cartCount}</span>}
@@ -89,19 +111,19 @@ export default function Navbar() {
                       background: user.role === 'admin' ? 'rgba(239,68,68,0.15)' : user.role === 'seller' ? 'rgba(8,145,178,0.15)' : 'rgba(124,58,237,0.15)',
                       color: user.role === 'admin' ? '#f87171' : user.role === 'seller' ? '#38bdf8' : '#e8ca55'
                     }}>
-                      {user.role === 'admin' ? '🛡️ Admin' : user.role === 'seller' ? '🎵 Vendeur' : '🛒 Client'}
+                      {user.role === 'admin' ? '🛡️ Admin' : user.role === 'seller' ? t('nav_role_seller') : t('nav_role_buyer')}
                     </span>
                   </div>
                   <div style={styles.dropDivider} />
 
                   <Link to="/profil" style={styles.dropItem} onClick={() => setDropOpen(false)}>
-                    <PersonIcon width={14} height={14} /> Mon profil
+                    <PersonIcon width={14} height={14} /> {t('nav_profile')}
                   </Link>
                   <Link to="/commandes" style={styles.dropItem} onClick={() => setDropOpen(false)}>
-                    <DashboardIcon width={14} height={14} /> Mes commandes
+                    <DashboardIcon width={14} height={14} /> {t('nav_orders')}
                   </Link>
                   <Link to="/messages" style={styles.dropItem} onClick={() => setDropOpen(false)}>
-                    <ChatBubbleIcon width={14} height={14} /> Messages
+                    <ChatBubbleIcon width={14} height={14} /> {t('nav_messages')}
                     {unreadMsg > 0 && <span style={styles.dropBadge}>{unreadMsg}</span>}
                   </Link>
 
@@ -109,10 +131,10 @@ export default function Navbar() {
                     <>
                       <div style={styles.dropDivider} />
                       <Link to="/vendeur" style={{ ...styles.dropItem, color: '#38bdf8' }} onClick={() => setDropOpen(false)}>
-                        <GearIcon width={14} height={14} /> Dashboard Vendeur
+                        <GearIcon width={14} height={14} /> {t('nav_seller_dash')}
                       </Link>
                       <Link to="/vendeur/ajouter" style={styles.dropItem} onClick={() => setDropOpen(false)}>
-                        <PlusIcon width={14} height={14} /> Ajouter un produit
+                        <PlusIcon width={14} height={14} /> {t('nav_add_product')}
                       </Link>
                     </>
                   )}
@@ -121,22 +143,22 @@ export default function Navbar() {
                     <>
                       <div style={styles.dropDivider} />
                       <Link to="/admin" style={{ ...styles.dropItem, color: '#f87171' }} onClick={() => setDropOpen(false)}>
-                        🛡️ Panneau Admin
+                        🛡️ {t('nav_admin_panel')}
                       </Link>
                     </>
                   )}
 
                   <div style={styles.dropDivider} />
                   <button style={{ ...styles.dropItem, ...styles.dropLogout }} onClick={handleLogout}>
-                    <ExitIcon width={14} height={14} /> Deconnexion
+                    <ExitIcon width={14} height={14} /> {t('nav_logout')}
                   </button>
                 </div>
               )}
             </div>
           ) : (
             <div style={styles.authBtns}>
-              <Link to="/connexion" className="btn btn-outline btn-sm">Connexion</Link>
-              <Link to="/inscription" className="btn btn-primary btn-sm">S'inscrire</Link>
+              <Link to="/connexion" className="btn btn-outline btn-sm">{t('nav_login')}</Link>
+              <Link to="/inscription" className="btn btn-primary btn-sm">{t('nav_register')}</Link>
             </div>
           )}
 
@@ -227,6 +249,17 @@ const styles = {
     background: '#ddba3c', color: 'white', borderRadius: '100px',
     fontSize: '0.65rem', fontWeight: 700, padding: '0.1rem 0.45rem', marginLeft: 'auto',
   },
+  toggleGroup: {
+    display: 'flex', alignItems: 'center',
+    background: 'rgba(255,255,255,0.04)', border: '1px solid #3d2020',
+    borderRadius: '8px', overflow: 'hidden',
+  },
+  toggleBtn: {
+    padding: '0.3rem 0.55rem', background: 'none', border: 'none',
+    color: '#7d5560', cursor: 'pointer', fontSize: '0.72rem', fontWeight: 700,
+    transition: 'all 0.15s', letterSpacing: '0.03em',
+  },
+  toggleActive: { background: 'rgba(221,186,60,0.18)', color: '#ddba3c' },
   authBtns: { display: 'flex', gap: '0.5rem' },
   menuToggle: {
     display: 'none', background: 'none', border: '1px solid #3d2020',

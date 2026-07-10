@@ -1,15 +1,39 @@
-﻿import { useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useCurrency } from '../context/CurrencyContext'
 import api from '../api/axios'
 import toast from 'react-hot-toast'
 
-const steps = ['Livraison', 'Paiement', 'Confirmation']
+const EUROPE = [
+  'France', 'Belgique', 'Suisse', 'Luxembourg', 'Monaco',
+  'Allemagne', 'Autriche', 'Pays-Bas', 'Espagne', 'Italie',
+  'Portugal', 'Royaume-Uni', 'Irlande', 'Danemark', 'Suède',
+  'Norvège', 'Finlande', 'Pologne', 'Roumanie', 'Grèce',
+  'Hongrie', 'Tchéquie', 'Slovaquie', 'Croatie', 'Bulgarie',
+  'Slovénie', 'Estonie', 'Lettonie', 'Lituanie', 'Chypre', 'Malte',
+]
+
+const AFRICA = [
+  'Sénégal', 'Côte d\'Ivoire', 'Mali', 'Burkina Faso', 'Niger',
+  'Guinée', 'Bénin', 'Togo', 'Cameroun', 'Gabon',
+  'Congo-Brazzaville', 'République Démocratique du Congo', 'Madagascar',
+  'Maroc', 'Algérie', 'Tunisie', 'Égypte', 'Libye',
+  'Mauritanie', 'Djibouti', 'Comores', 'Cap-Vert',
+  'Nigeria', 'Ghana', 'Kenya', 'Éthiopie', 'Tanzanie',
+  'Ouganda', 'Rwanda', 'Mozambique', 'Zambie', 'Zimbabwe',
+  'Afrique du Sud', 'Angola', 'Namibie', 'Botswana',
+]
+
+const OTHER = ['Canada', 'États-Unis', 'Brésil', 'Autre']
 
 export default function CheckoutPage() {
   const { cartItems, cartTotal, clearCart } = useCart()
   const { user } = useAuth()
+  const { t } = useLanguage()
+  const { formatPrice } = useCurrency()
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -24,7 +48,9 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('Carte bancaire')
 
   const shippingPrice = cartItems.some(i => !i.isDigital) && cartTotal < 50 ? 5.99 : 0
-  const total = (cartTotal + shippingPrice).toFixed(2)
+  const total = cartTotal + shippingPrice
+
+  const steps = [t('checkout_step_shipping'), t('checkout_step_payment'), t('checkout_step_confirm')]
 
   const handlePlaceOrder = async () => {
     setLoading(true)
@@ -45,7 +71,7 @@ export default function CheckoutPage() {
       })
       await api.put(`/orders/${data._id}/pay`)
       clearCart()
-      toast.success('Commande passee avec succes !')
+      toast.success('Commande passée avec succès !')
       navigate('/commandes')
     } catch (err) {
       toast.error(err.response?.data?.message || 'Erreur lors de la commande')
@@ -57,9 +83,8 @@ export default function CheckoutPage() {
   return (
     <div className="page">
       <div className="container" style={{ maxWidth: '800px' }}>
-        <h1 style={styles.title}>Finaliser la commande</h1>
+        <h1 style={styles.title}>{t('checkout_title')}</h1>
 
-        {/* Steps */}
         <div style={styles.stepper}>
           {steps.map((s, i) => (
             <div key={s} style={styles.stepItem}>
@@ -76,47 +101,49 @@ export default function CheckoutPage() {
           <div style={styles.formCol}>
             {step === 0 && (
               <div>
-                <h2 style={styles.sectionTitle}>Adresse de livraison</h2>
+                <h2 style={styles.sectionTitle}>{t('checkout_shipping_title')}</h2>
                 {cartItems.every(i => i.isDigital) && (
-                  <div className="alert alert-success">Tous vos articles sont numeriques — pas de livraison physique requise.</div>
+                  <div className="alert alert-success">{t('checkout_all_digital')}</div>
                 )}
                 <div className="form-group">
-                  <label>Nom complet</label>
+                  <label>{t('checkout_full_name')}</label>
                   <input value={shipping.name} onChange={e => setShipping({ ...shipping, name: e.target.value })} required />
                 </div>
                 <div className="form-group">
-                  <label>Adresse</label>
+                  <label>{t('checkout_address')}</label>
                   <input value={shipping.address} onChange={e => setShipping({ ...shipping, address: e.target.value })} placeholder="123 rue de la Musique" />
                 </div>
                 <div className="form-row">
                   <div className="form-group">
-                    <label>Ville</label>
+                    <label>{t('checkout_city')}</label>
                     <input value={shipping.city} onChange={e => setShipping({ ...shipping, city: e.target.value })} placeholder="Paris" />
                   </div>
                   <div className="form-group">
-                    <label>Code postal</label>
+                    <label>{t('checkout_postal')}</label>
                     <input value={shipping.postalCode} onChange={e => setShipping({ ...shipping, postalCode: e.target.value })} placeholder="75000" />
                   </div>
                 </div>
                 <div className="form-group">
-                  <label>Pays</label>
+                  <label>{t('checkout_country')}</label>
                   <select value={shipping.country} onChange={e => setShipping({ ...shipping, country: e.target.value })}>
-                    <option>France</option>
-                    <option>Belgique</option>
-                    <option>Suisse</option>
-                    <option>Canada</option>
-                    <option>Maroc</option>
-                    <option>Tunisie</option>
-                    <option>Algerie</option>
+                    <optgroup label="Europe">
+                      {EUROPE.map(c => <option key={c}>{c}</option>)}
+                    </optgroup>
+                    <optgroup label="Afrique">
+                      {AFRICA.map(c => <option key={c}>{c}</option>)}
+                    </optgroup>
+                    <optgroup label="Autres">
+                      {OTHER.map(c => <option key={c}>{c}</option>)}
+                    </optgroup>
                   </select>
                 </div>
-                <button className="btn btn-primary" onClick={() => setStep(1)}>Continuer →</button>
+                <button className="btn btn-primary" onClick={() => setStep(1)}>{t('checkout_continue')}</button>
               </div>
             )}
 
             {step === 1 && (
               <div>
-                <h2 style={styles.sectionTitle}>Mode de paiement</h2>
+                <h2 style={styles.sectionTitle}>{t('checkout_payment_title')}</h2>
                 {['Carte bancaire', 'PayPal', 'Virement'].map(method => (
                   <label key={method} style={styles.payOption}>
                     <input
@@ -132,62 +159,61 @@ export default function CheckoutPage() {
                   </label>
                 ))}
                 <p style={{ color: '#c9a4ac', fontSize: '0.8rem', marginTop: '1rem', marginBottom: '1.5rem' }}>
-                  Ceci est une simulation — aucun paiement reel ne sera effectue.
+                  {t('checkout_sim_note')}
                 </p>
                 <div style={{ display: 'flex', gap: '1rem' }}>
-                  <button className="btn btn-outline" onClick={() => setStep(0)}>← Retour</button>
-                  <button className="btn btn-primary" onClick={() => setStep(2)}>Verifier la commande →</button>
+                  <button className="btn btn-outline" onClick={() => setStep(0)}>{t('checkout_back')}</button>
+                  <button className="btn btn-primary" onClick={() => setStep(2)}>{t('checkout_review_btn')}</button>
                 </div>
               </div>
             )}
 
             {step === 2 && (
               <div>
-                <h2 style={styles.sectionTitle}>Verification</h2>
+                <h2 style={styles.sectionTitle}>{t('checkout_review_title')}</h2>
                 <div style={styles.reviewBlock}>
-                  <h4 style={styles.reviewBlockTitle}>Livraison</h4>
+                  <h4 style={styles.reviewBlockTitle}>{t('checkout_step_shipping')}</h4>
                   <p style={{ color: '#c9a4ac', fontSize: '0.875rem' }}>
                     {shipping.name}, {shipping.address}, {shipping.city} {shipping.postalCode}, {shipping.country}
                   </p>
                 </div>
                 <div style={styles.reviewBlock}>
-                  <h4 style={styles.reviewBlockTitle}>Paiement</h4>
+                  <h4 style={styles.reviewBlockTitle}>{t('checkout_step_payment')}</h4>
                   <p style={{ color: '#c9a4ac', fontSize: '0.875rem' }}>{paymentMethod}</p>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
-                  <button className="btn btn-outline" onClick={() => setStep(1)}>← Retour</button>
+                  <button className="btn btn-outline" onClick={() => setStep(1)}>{t('checkout_back')}</button>
                   <button className="btn btn-accent btn-lg" onClick={handlePlaceOrder} disabled={loading}>
-                    {loading ? 'Traitement...' : `✓ Confirmer & Payer ${total} €`}
+                    {loading ? t('checkout_processing') : `${t('checkout_confirm_pay')} ${formatPrice(total)}`}
                   </button>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Order Summary */}
           <div style={styles.summaryCol}>
             <div style={styles.summary}>
-              <h3 style={styles.summaryTitle}>Votre commande</h3>
+              <h3 style={styles.summaryTitle}>{t('checkout_your_order')}</h3>
               {cartItems.map(item => (
                 <div key={item._id} style={styles.summaryItem}>
                   <span style={{ color: '#c9a4ac', fontSize: '0.8rem', flex: 1 }}>
                     {item.name} × {item.qty}
                   </span>
                   <span style={{ color: '#faeee0', fontSize: '0.8rem', fontWeight: 600 }}>
-                    {(item.price * item.qty).toFixed(2)} €
+                    {formatPrice(item.price * item.qty)}
                   </span>
                 </div>
               ))}
               <div style={styles.summaryDivider} />
               <div style={styles.summaryRow}>
-                <span style={{ color: '#c9a4ac', fontSize: '0.875rem' }}>Livraison</span>
+                <span style={{ color: '#c9a4ac', fontSize: '0.875rem' }}>{t('cart_shipping')}</span>
                 <span style={{ fontSize: '0.875rem' }}>
-                  {shippingPrice === 0 ? <span style={{ color: '#10b981' }}>Gratuite</span> : `${shippingPrice.toFixed(2)} €`}
+                  {shippingPrice === 0 ? <span style={{ color: '#10b981' }}>{t('cart_free')}</span> : formatPrice(shippingPrice)}
                 </span>
               </div>
               <div style={{ ...styles.summaryRow, marginTop: '0.5rem' }}>
-                <strong>Total</strong>
-                <strong style={{ color: '#faeee0', fontSize: '1.1rem' }}>{total} €</strong>
+                <strong>{t('cart_total')}</strong>
+                <strong style={{ color: '#faeee0', fontSize: '1.1rem' }}>{formatPrice(total)}</strong>
               </div>
             </div>
           </div>
@@ -219,7 +245,6 @@ const styles = {
   stepLabel: { marginLeft: '0.5rem', fontSize: '0.8rem', color: '#7d5560', whiteSpace: 'nowrap' },
   stepLine: { flex: 1, height: '2px', background: '#3d2020', margin: '0 0.5rem' },
   stepLineFull: { background: '#ddba3c' },
-  layout: { display: 'grid', gridTemplateColumns: '1fr 280px', gap: '2rem', alignItems: 'start' },
   formCol: { background: '#251414', border: '1px solid #3d2020', borderRadius: '16px', padding: '1.75rem' },
   sectionTitle: { fontSize: '1.1rem', fontWeight: 700, marginBottom: '1.25rem' },
   payOption: {

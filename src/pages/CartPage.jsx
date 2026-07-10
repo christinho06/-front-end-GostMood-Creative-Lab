@@ -1,10 +1,14 @@
-﻿import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
+import { useCurrency } from '../context/CurrencyContext'
 
 export default function CartPage() {
   const { cartItems, removeFromCart, updateQty, cartTotal, clearCart } = useCart()
   const { user } = useAuth()
+  const { t } = useLanguage()
+  const { formatPrice } = useCurrency()
   const navigate = useNavigate()
 
   const shippingPrice = cartItems.some(i => !i.isDigital) && cartTotal < 50 ? 5.99 : 0
@@ -16,10 +20,10 @@ export default function CartPage() {
         <div className="container">
           <div className="empty-state">
             <div className="icon">🛒</div>
-            <h3>Votre panier est vide</h3>
-            <p>Ajoutez des produits pour commencer vos achats</p>
+            <h3>{t('cart_empty_title')}</h3>
+            <p>{t('cart_empty_sub')}</p>
             <Link to="/" className="btn btn-primary" style={{ marginTop: '1.5rem' }}>
-              Explorer les produits
+              {t('cart_explore')}
             </Link>
           </div>
         </div>
@@ -31,8 +35,8 @@ export default function CartPage() {
     <div className="page">
       <div className="container">
         <div style={styles.header}>
-          <h1 style={styles.title}>Mon panier</h1>
-          <button className="btn btn-ghost btn-sm" onClick={clearCart}>Vider le panier</button>
+          <h1 style={styles.title}>{t('cart_title')}</h1>
+          <button className="btn btn-ghost btn-sm" onClick={clearCart}>{t('cart_clear')}</button>
         </div>
 
         <div className="grid-cart">
@@ -60,7 +64,7 @@ export default function CartPage() {
                       <button style={styles.qtyBtn} onClick={() => updateQty(item._id, item.qty + 1)}>+</button>
                     </div>
                   )}
-                  <span style={styles.itemPrice}>{(item.price * item.qty).toFixed(2)} €</span>
+                  <span style={styles.itemPrice}>{formatPrice(item.price * item.qty)}</span>
                   <button style={styles.removeBtn} onClick={() => removeFromCart(item._id)}>✕</button>
                 </div>
               </div>
@@ -69,35 +73,37 @@ export default function CartPage() {
 
           <div style={styles.summaryCol}>
             <div style={styles.summary}>
-              <h2 style={styles.summaryTitle}>Recapitulatif</h2>
+              <h2 style={styles.summaryTitle}>{t('cart_summary')}</h2>
               <div style={styles.summaryRow}>
-                <span style={styles.summaryLabel}>Sous-total</span>
-                <span style={styles.summaryVal}>{cartTotal.toFixed(2)} €</span>
+                <span style={styles.summaryLabel}>{t('cart_subtotal')}</span>
+                <span style={styles.summaryVal}>{formatPrice(cartTotal)}</span>
               </div>
               <div style={styles.summaryRow}>
-                <span style={styles.summaryLabel}>Livraison</span>
+                <span style={styles.summaryLabel}>{t('cart_shipping')}</span>
                 <span style={styles.summaryVal}>
-                  {shippingPrice === 0 ? <span style={{ color: '#10b981' }}>Gratuite</span> : `${shippingPrice.toFixed(2)} €`}
+                  {shippingPrice === 0
+                    ? <span style={{ color: '#10b981' }}>{t('cart_free')}</span>
+                    : formatPrice(shippingPrice)}
                 </span>
               </div>
               {shippingPrice > 0 && (
                 <p style={styles.freeShippingHint}>
-                  Ajoutez {(50 - cartTotal).toFixed(2)} € pour la livraison gratuite
+                  {t('cart_add')} {formatPrice(50 - cartTotal)} {t('cart_free_hint')}
                 </p>
               )}
               <div style={styles.summaryDivider} />
               <div style={{ ...styles.summaryRow, marginBottom: '1.25rem' }}>
-                <span style={{ ...styles.summaryLabel, fontWeight: 700, color: '#faeee0' }}>Total</span>
-                <span style={styles.totalVal}>{total.toFixed(2)} €</span>
+                <span style={{ ...styles.summaryLabel, fontWeight: 700, color: '#faeee0' }}>{t('cart_total')}</span>
+                <span style={styles.totalVal}>{formatPrice(total)}</span>
               </div>
               <button
                 className="btn btn-primary btn-lg"
                 style={{ width: '100%' }}
                 onClick={() => user ? navigate('/paiement') : navigate('/connexion?redirect=/paiement')}
               >
-                {user ? 'Passer la commande' : 'Connexion pour commander'}
+                {user ? t('cart_checkout') : t('cart_login_checkout')}
               </button>
-              <Link to="/" style={styles.continueShopping}>← Continuer les achats</Link>
+              <Link to="/" style={styles.continueShopping}>{t('cart_continue')}</Link>
             </div>
           </div>
         </div>
@@ -109,7 +115,6 @@ export default function CartPage() {
 const styles = {
   header: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' },
   title: { fontSize: '1.75rem', fontWeight: 700 },
-  layout: { display: 'grid', gridTemplateColumns: '1fr 340px', gap: '2rem', alignItems: 'start' },
   itemsCol: { display: 'flex', flexDirection: 'column', gap: '1rem' },
   item: {
     display: 'flex',

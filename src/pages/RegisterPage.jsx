@@ -1,9 +1,11 @@
 ﻿import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
 
 export default function RegisterPage() {
   const { register, loading } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const defaultRole = new URLSearchParams(location.search).get('role') || 'buyer'
@@ -19,11 +21,11 @@ export default function RegisterPage() {
     e.preventDefault()
     setError('')
     if (form.password !== form.confirm) {
-      setError('Les mots de passe ne correspondent pas')
+      setError(t('register_err_passwords'))
       return
     }
     if (form.password.length < 6) {
-      setError('Le mot de passe doit contenir au moins 6 caracteres')
+      setError(t('register_err_length'))
       return
     }
     try {
@@ -39,8 +41,8 @@ export default function RegisterPage() {
       <div style={styles.box}>
         <div style={styles.header}>
           <span style={styles.icon}>♪</span>
-          <h1 style={styles.title}>Creer un compte</h1>
-          <p style={styles.sub}>Rejoignez la marketplace musicale</p>
+          <h1 style={styles.title}>{t('register_title')}</h1>
+          <p style={styles.sub}>{t('register_sub')}</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
@@ -51,42 +53,42 @@ export default function RegisterPage() {
             onClick={() => setForm({ ...form, role: 'buyer' })}
             type="button"
           >
-            🛒 Acheteur
+            {t('register_buyer')}
           </button>
           <button
             style={{ ...styles.roleTab, ...(form.role === 'seller' ? styles.roleTabActive : {}) }}
             onClick={() => setForm({ ...form, role: 'seller' })}
             type="button"
           >
-            🎵 Vendeur
+            {t('register_seller')}
           </button>
         </div>
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Nom complet</label>
+            <label>{t('register_full_name')}</label>
             <input
               value={form.name}
               onChange={e => setForm({ ...form, name: e.target.value })}
-              placeholder="Votre nom"
+              placeholder={t('register_name_placeholder')}
               required
             />
           </div>
 
           {form.role === 'seller' && (
             <div className="form-group">
-              <label>Nom de votre boutique</label>
+              <label>{t('register_store_name')}</label>
               <input
                 value={form.storeName}
                 onChange={e => setForm({ ...form, storeName: e.target.value })}
-                placeholder="ex: BeatMaker Pro, GuitarShop..."
+                placeholder={t('register_store_placeholder')}
                 required={form.role === 'seller'}
               />
             </div>
           )}
 
           <div className="form-group">
-            <label>Email</label>
+            <label>{t('login_email')}</label>
             <input
               type="email"
               value={form.email}
@@ -97,7 +99,7 @@ export default function RegisterPage() {
           </div>
           <div className="form-row">
             <div className="form-group">
-              <label>Mot de passe</label>
+              <label>{t('register_password')}</label>
               <input
                 type="password"
                 value={form.password}
@@ -107,7 +109,7 @@ export default function RegisterPage() {
               />
             </div>
             <div className="form-group">
-              <label>Confirmer</label>
+              <label>{t('register_confirm')}</label>
               <input
                 type="password"
                 value={form.confirm}
@@ -120,18 +122,18 @@ export default function RegisterPage() {
 
           {form.role === 'seller' && (
             <div style={styles.sellerNote}>
-              <strong>🎵 Compte vendeur</strong> — Publiez vos produits et gerez vos ventes depuis votre dashboard.
+              {t('register_seller_note')}
             </div>
           )}
 
           <button type="submit" className="btn btn-primary" style={{ width: '100%' }} disabled={loading}>
-            {loading ? 'Creation...' : 'Creer mon compte'}
+            {loading ? t('register_loading') : t('register_submit')}
           </button>
         </form>
 
         <p style={styles.link}>
-          Deja un compte ?{' '}
-          <Link to="/connexion" style={{ color: '#ddba3c' }}>Se connecter</Link>
+          {t('register_has_account')}{' '}
+          <Link to="/connexion" style={{ color: '#ddba3c' }}>{t('register_login_link')}</Link>
         </p>
       </div>
     </div>

@@ -1,9 +1,11 @@
 ﻿import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
+import { useLanguage } from '../context/LanguageContext'
 
 export default function LoginPage() {
   const { login, loading } = useAuth()
+  const { t } = useLanguage()
   const navigate = useNavigate()
   const location = useLocation()
   const redirect = new URLSearchParams(location.search).get('redirect') || '/'
@@ -34,15 +36,15 @@ export default function LoginPage() {
       <div style={styles.box}>
         <div style={styles.header}>
           <span style={styles.icon}>♪</span>
-          <h1 style={styles.title}>Connexion</h1>
-          <p style={styles.sub}>Bienvenue sur GostMood Creative Lab</p>
+          <h1 style={styles.title}>{t('login_title')}</h1>
+          <p style={styles.sub}>{t('login_sub')}</p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label>Email</label>
+            <label>{t('login_email')}</label>
             <input
               type="email"
               value={form.email}
@@ -52,7 +54,7 @@ export default function LoginPage() {
             />
           </div>
           <div className="form-group">
-            <label>Mot de passe</label>
+            <label>{t('login_password')}</label>
             <input
               type="password"
               value={form.password}
@@ -62,13 +64,13 @@ export default function LoginPage() {
             />
           </div>
           <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: '0.5rem' }} disabled={loading}>
-            {loading ? 'Connexion...' : 'Se connecter'}
+            {loading ? t('login_loading') : t('login_submit')}
           </button>
         </form>
 
-<p style={styles.link}>
-          Pas encore de compte ?{' '}
-          <Link to="/inscription" style={{ color: '#ddba3c' }}>S'inscrire</Link>
+        <p style={styles.link}>
+          {t('login_no_account')}{' '}
+          <Link to="/inscription" style={{ color: '#ddba3c' }}>{t('login_register_link')}</Link>
         </p>
       </div>
     </div>

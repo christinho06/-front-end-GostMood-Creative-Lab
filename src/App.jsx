@@ -2,6 +2,8 @@
 import { AuthProvider } from './context/AuthContext'
 import { CartProvider } from './context/CartContext'
 import { TooltipProvider } from './components/Tooltip'
+import { LanguageProvider } from './context/LanguageContext'
+import { CurrencyProvider } from './context/CurrencyContext'
 import Navbar from './components/Navbar'
 import Footer from './components/Footer'
 import ProtectedRoute from './components/ProtectedRoute'
@@ -22,6 +24,8 @@ import MessagesPage from './pages/MessagesPage'
 
 export default function App() {
   return (
+    <LanguageProvider>
+      <CurrencyProvider>
     <AuthProvider>
       <CartProvider>
         <TooltipProvider>
@@ -85,5 +89,7 @@ export default function App() {
         </TooltipProvider>
       </CartProvider>
     </AuthProvider>
+      </CurrencyProvider>
+    </LanguageProvider>
   )
 }
