@@ -6,7 +6,9 @@ import {
 } from '@radix-ui/react-icons'
 import { Tooltip } from './Tooltip'
 
-const BACKEND = 'http://localhost:5000'
+const BACKEND = import.meta.env.VITE_API_URL
+  ? import.meta.env.VITE_API_URL.replace('/api', '')
+  : 'http://localhost:5000'
 
 export default function AudioPlayer({ src, title, compact = false, limit = 60 }) {
   const audioRef = useRef(null)
