@@ -582,6 +582,17 @@ input, textarea, select {
   .nav-auth {
     display: none;
   }
+  /* Cacher les toggles desktop, afficher ceux du menu mobile */
+  .nav-desktop-toggles {
+    display: none !important;
+  }
+  .nav-mobile-toggles {
+    display: flex !important;
+    gap: 0.75rem;
+    padding: 0.5rem 0.8rem;
+    border-top: 1px solid #3d2020;
+    margin-top: 0.25rem;
+  }
 }
 
 /* Grilles responsives */

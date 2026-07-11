@@ -57,11 +57,29 @@ export default function Navbar() {
           <Link to="/instruments" style={{ ...styles.link, ...(isActive('/instruments') ? styles.linkActive : {}) }} onClick={() => setMenuOpen(false)}>
             {t('nav_instruments')}
           </Link>
+
+          {/* Toggles dans le menu mobile */}
+          <div className="nav-mobile-toggles" style={styles.mobileToggles}>
+            <div style={styles.toggleGroup}>
+              {['fr', 'en'].map(l => (
+                <button key={l} style={{ ...styles.toggleBtn, ...(lang === l ? styles.toggleActive : {}) }} onClick={() => changeLang(l)}>
+                  {l.toUpperCase()}
+                </button>
+              ))}
+            </div>
+            <div style={styles.toggleGroup}>
+              {[{ code: 'EUR', label: '€' }, { code: 'USD', label: '$' }, { code: 'XOF', label: 'CFA' }].map(c => (
+                <button key={c.code} style={{ ...styles.toggleBtn, ...(currency === c.code ? styles.toggleActive : {}) }} onClick={() => changeCurrency(c.code)}>
+                  {c.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
 
         <div style={styles.actions}>
-          {/* Language toggle */}
-          <div style={styles.toggleGroup}>
+          {/* Language toggle — desktop uniquement */}
+          <div className="nav-desktop-toggles" style={styles.toggleGroup}>
             {['fr', 'en'].map(l => (
               <button key={l} style={{ ...styles.toggleBtn, ...(lang === l ? styles.toggleActive : {}) }} onClick={() => changeLang(l)}>
                 {l.toUpperCase()}
@@ -69,8 +87,8 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Currency selector */}
-          <div style={styles.toggleGroup}>
+          {/* Currency selector — desktop uniquement */}
+          <div className="nav-desktop-toggles" style={styles.toggleGroup}>
             {[{ code: 'EUR', label: '€' }, { code: 'USD', label: '$' }, { code: 'XOF', label: 'CFA' }].map(c => (
               <button key={c.code} style={{ ...styles.toggleBtn, ...(currency === c.code ? styles.toggleActive : {}) }} onClick={() => changeCurrency(c.code)}>
                 {c.label}
@@ -248,6 +266,9 @@ const styles = {
     display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
     background: '#ddba3c', color: 'white', borderRadius: '100px',
     fontSize: '0.65rem', fontWeight: 700, padding: '0.1rem 0.45rem', marginLeft: 'auto',
+  },
+  mobileToggles: {
+    display: 'none',
   },
   toggleGroup: {
     display: 'flex', alignItems: 'center',
