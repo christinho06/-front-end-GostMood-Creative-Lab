@@ -18,7 +18,7 @@ export default function AudioPlayer({ src, title, compact = false, limit = 60 })
   const [volume, setVolume] = useState(1)
   const [ended, setEnded] = useState(false)
 
-  const audioSrc = src.startsWith('/uploads') ? `${BACKEND}${src}` : src
+  const audioSrc = src.startsWith('http') ? src : `${BACKEND}${src}`
   const previewDuration = duration > 0 ? Math.min(limit, duration) : limit
 
   useEffect(() => {
